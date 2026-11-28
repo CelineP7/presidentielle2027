@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Présidentielle 2027</title>
+  <style>
+    :root {
+      --fond: #f7f9fc;
+      --texte: #1a2233;
+      --accent: #2b6cb0;
+      --accent-clair: #ebf2fb;
+      --carte: #ffffff;
+      --ombre: 0 2px 10px rgba(0,0,0,0.08);
+      --rayon: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fond);
+      color: var(--texte);
+      line-height: 1.6;
+      font-size: 18px;
+    }
+    header {
+      background: linear-gradient(120deg, #2b6cb0, #4299e1);
+      color: white;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 .5rem; font-size: 2rem; }
+    header p { margin: 0; opacity: .95; }
+
+    .onglets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      justify-content: center;
+      padding: 1rem;
+      position: sticky;
+      top: 0;
+      background: var(--fond);
+      z-index: 10;
+    }
+    .onglets button {
+      border: 2px solid var(--accent);
+      background: white;
+      color: var(--accent);
+      padding: .6rem 1.2rem;
+      font-size: 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 44px;
+      font-weight: 600;
+    }
+    .onglets button[aria-selected="true"] {
+      background: var(--accent);
+      color: white;
+    }
+    .onglets button:focus-visible {
+      outline: 3px solid #f6ad55;
+      outline-offset: 2px;
+    }
+
+    main { max-width: 960px; margin: 0 auto; padding: 1rem; }
+    .panneau { display: none; }
+    .panneau.actif { display: block; }
+    h2 { color: var(--accent); margin-top: 1.5rem; }
+
+    .logo {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .logo-pcf   { background:#c0392b; }
+    .logo-lfi   { background:#e74c3c; }
+    .logo-ecolo { background:#27ae60; }
+    .logo-ps    { background:#e67e22; }
+    .logo-renaissance { background:#2980b9; }
+    .logo-horizons { background:#16a085; }
+    .logo-lr    { background:#8e44ad; }
+    .logo-rn    { background:#2c3e50; }
+    .logo-reconquete { background:#34495e; }
+
+    .spectre {
+      position: relative;
+      background: var(--carte);
+      border-radius: var(--rayon);
+      box-shadow: var(--ombre);
+      padding: 2.5rem 1rem 1rem;
+      margin: 1rem 0 2rem;
+      overflow-x: auto;
+    }
+    .spectre-barre {
+      display: flex;
+      height: 60px;
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 520px;
+    }
+    .spectre-seg {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: .8rem;
+      text-align: center;
+      padding: 0 2px;
+      cursor: pointer;
+      transition: filter .2s, transform .2s;
+    }
+    .spectre-seg:hover { filter: brightness(1.15); transform: translateY(-2px); }
+    .spectre-seg:focus-visible { outline: 3px solid #f6ad55; outline-offset: -3px; }
+    .spectre-seg.pcf   { background:#c0392b; }
+    .spectre-seg.lfi   { background:#e74c3c; }
+    .spectre-seg.ecolo { background:#27ae60; }
+    .spectre-seg.ps    { background:#e67e22; }
+    .spectre-seg.renaissance { background:#2980b9; }
+    .spectre-seg.horizons { background:#16a085; }
+    .spectre-seg.lr    { background:#8e44ad; }
+    .spectre-seg.rn    { background:#2c3e50; }
+    .spectre-seg.reconquete { background:#34495e; }
+    .spectre-axes {
+      display: flex;
+      justify-content: space-between;
+      min-width: 520px;
+      margin-top: .4rem;
+      font-size: .85rem;
+      font-weight: 600;
+      color: #555;
+    }
+    .spectre-indice {
+      min-width: 520px;
+      margin-top: .6rem;
+      font-size: .85rem;
+      color: #666;
+      text-align: center;
+      font-style: italic;
+    }
+
+    .grille {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .carte {
+      background: var(--carte);
+      border-radius: var(--rayon);
+      box-shadow: var(--ombre);
+      padding: 1.2rem;
+      border-top: 6px solid var(--couleur, var(--accent));
+      scroll-margin-top: 90px;
+    }
+    .carte h3 { margin-top: 0; }
+    .carte h4 { margin-top: 1rem; margin-bottom: .3rem; color: var(--couleur, var(--accent)); }
+    .carte ul { padding-left: 1.2rem; margin-bottom: 0; }
+    .responsable { font-size: .95rem; margin: .2rem 0 .6rem; color: #444; }
+    .badge {
+      display: inline-block; font-size: .8rem; font-weight: 700;
+      color: white; background: var(--couleur, var(--accent));
+      border-radius: 999px; padding: .2rem .7rem; margin-bottom: .5rem;
+    }
+
+    .detail-bouton {
+      margin: .7rem 0 .3rem;
+      background: var(--accent-clair);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: .45rem 1rem;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .detail-bouton:hover { background: var(--accent); color: white; }
+    .detail-bouton:focus-visible { outline: 3px solid #f6ad55; outline-offset: 2px; }
+    .detail-idees {
+      display: none;
+      margin: .6rem 0 .6rem;
+      padding: .8rem 1rem;
+      background: #f1f5f9;
+      border-left: 5px solid var(--couleur, var(--accent));
+      border-radius: 8px;
+      font-size: .93rem;
+    }
+    .detail-idees.ouvert { display: block; }
+    .detail-idees ul { margin: 0; padding-left: 1.1rem; }
+    .detail-idees li { margin: .25rem 0; }
+
+    @keyframes flashCarte {
+      0%, 100% { box-shadow: var(--ombre); }
+      50% { box-shadow: 0 0 0 4px var(--couleur, var(--accent)), 0 0 24px var(--couleur, var(--accent)); }
+    }
+    .carte.flash { animation: flashCarte 1.6s ease; }
+
+    .note {
+      background: #fffbea; border-left: 5px solid #f6ad55;
+      padding: .8rem 1rem; border-radius: 8px;
+      font-size: .95rem; margin: 1rem 0;
+    }
+    details { background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); padding: .8rem 1.2rem; margin: .6rem 0; }
+    summary { cursor: pointer; font-weight: 700; }
+
+    .pavé { width: 100%; max-width: 100%; padding: 0 1rem; box-sizing: border-box; }
+    .sujet { background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); padding: 1rem 1.2rem; margin-bottom: .8rem; }
+    .sujet h3 { margin: 0 0 .4rem; font-size: 1.1rem; color: var(--accent); }
+    .sujet-court { margin: 0 0 .7rem; }
+    .sujet-bouton {
+      background: var(--accent-clair);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: .5rem 1rem;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .sujet-bouton:hover { background: var(--accent); color: white; }
+    .sujet-bouton:focus-visible { outline: 3px solid #f6ad55; outline-offset: 2px; }
+    .sujet-long {
+      display: none;
+      margin-top: .8rem;
+      padding: .8rem 1rem;
+      background: #fffbea;
+      border-left: 5px solid #f6ad55;
+      border-radius: 8px;
+      font-size: .95rem;
+    }
+    .sujet-long.ouvert { display: block; }
+    .sujet-long p { margin: .4rem 0; }
+    .sujet-long a { color: var(--accent); text-decoration: underline; }
+
+    .avis {
+      background: var(--carte);
+      border-radius: var(--rayon);
+      box-shadow: var(--ombre);
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1rem;
+      border-top: 6px solid var(--accent);
+    }
+    .avis.opposition { border-top-color: #c0392b; }
+    .avis.opposition h3 { color: #c0392b; }
+    .avis.ouverture { border-top-color: #27ae60; }
+    .avis.ouverture h3 { color: #1e8449; }
+    .avis.preference { border-top-color: #e67e22; }
+    .avis.preference h3 { color: #ca6f1e; }
+    .avis ul { padding-left: 1.2rem; }
+    .avis li { margin: .35rem 0; }
+
+    .quiz p.intro {
+      background: var(--carte); border-radius: var(--rayon);
+      box-shadow: var(--ombre); padding: 1.2rem; margin-bottom: 1.5rem;
+    }
+    fieldset {
+      border: none; padding: 0; margin-bottom: 1.5rem;
+      background: var(--carte); border-radius: var(--rayon);
+      box-shadow: var(--ombre);
+    }
+    legend {
+      font-size: 1.2rem; font-weight: 700; color: var(--accent);
+      padding: 1rem 1.2rem .6rem; display: block;
+    }
+    label {
+      display: block; padding: .7rem 1rem;
+      border: 2px solid #d1d9e6; border-radius: 10px;
+      margin: .4rem 1rem; cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+    label:hover { background: var(--accent-clair); border-color: var(--accent); }
+    input[type="radio"] { margin-right: .7rem; accent-color: var(--accent); }
+    .btn-quiz {
+      display: block; margin: 1rem auto;
+      background: var(--accent); color: white; border: none;
+      padding: .8rem 1.4rem; border-radius: 10px;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-quiz:hover { opacity: .9; }
+    .btn-quiz:focus-visible { outline: 3px solid #f6ad55; outline-offset: 2px; }
+
+    .resultat {
+      background: var(--carte); border-radius: var(--rayon);
+      box-shadow: var(--ombre); padding: 2rem 1.5rem;
+      display: none; margin-top: 1rem;
+    }
+    .resultat h2 { margin-top: 0; }
+    .q-explication {
+      background: #f1f5f9; border-left: 4px solid var(--accent);
+      padding: 1rem 1.2rem; border-radius: 10px; margin: 1rem 0;
+    }
+    .q-explication p { margin: .5rem 0 0; font-size: .95rem; }
+    .btn-vers-fiche {
+      background: var(--fond); color: var(--accent);
+      border: 2px solid var(--accent); padding: .7rem 1.4rem;
+      border-radius: 10px; font-weight: 700; cursor: pointer;
+      text-decoration: none; display: inline-block;
+      margin-top: 1rem;
+    }
+    .btn-vers-fiche:hover { background: var(--accent-clair); }
+
+    footer {
+      text-align: center; padding: 2rem 1rem; font-size: .9rem; color: #666;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Présidentielle 2027</h1>
+  <p>Comprendre simplement les partis, les candidats et les programmes.</p>
+</header>
+
+<div class="onglets" role="tablist" aria-label="Rubriques du site">
+  <button role="tab" id="tab-comprendre" aria-controls="p-comprendre" aria-selected="true">Comprendre</button>
+  <button role="tab" id="tab-partis" aria-controls="p-partis" aria-selected="false">Les partis</button>
+  <button role="tab" id="tab-candidats" aria-controls="p-candidats" aria-selected="false">Les candidats</button>
+  <button role="tab" id="tab-quiz" aria-controls="p-quiz" aria-selected="false">Quiz</button>
+  <button role="tab" id="tab-avis" aria-controls="p-avis" aria-selected="false">Mon avis personnel</button>
+</div>
+
+<main>
+
+  <!-- ONGLET 1 : COMPRENDRE -->
+  <section id="p-comprendre" class="panneau pavé actif" role="tabpanel" aria-labelledby="tab-comprendre">
+    <h2>Comprendre les institutions et les grands enjeux</h2>
+    <p>Chaque sujet affiche un résumé court. Clique sur « En savoir plus » pour les enjeux, les impacts et le lien.</p>
+
+    <div class="sujet">
+      <h3>La République et la démocratie</h3>
+      <p class="sujet-court">La République, c’est quand le pouvoir appartient au peuple. Les règles sont écrites dans la Constitution. La démocratie, c’est quand les citoyens élisent leurs représentants et ont accès à une justice indépendante.</p>
+      <button type="button" class="sujet-bouton" data-cible="long-republique" aria-expanded="false">En savoir plus</button>
+      <div class="sujet-long" id="long-republique">
+        <p><strong>Enjeux :</strong> la participation au vote, la séparation des pouvoirs (exécutif, législatif, judiciaire) et l’indépendance de la justice sont les piliers qui empêchent qu’une seule personne concentre tout le pouvoir.</p>
+        <p><strong>Impacts :</strong> quand l’abstention est forte, les décisions représentent moins la population. Si la justice n’est pas indépendante, les citoyens sont moins protégés face à l’État.</p>
+        <p>Lien : <a href="https://www.legifrance.gouv.fr/constitution" target="_blank" rel="noopener">la Constitution sur Legifrance</a>.</p>
+      </div>
+    </div>
+
+    <div class="sujet">
+      <h3>La laïcité</h3>
+      <p class="sujet-court">L’État est séparé des religions. Chacun est libre de croire ou de ne pas croire, et l’État ne favorise aucune religion.</p>
+      <button type="button" class="sujet-bouton" data-cible="long-laicite" aria-expanded="false">En savoir plus</button>
+      <div class="sujet-long" id="long-laicite">
+        <p><strong>Enjeux :</strong> garantir la liberté de conscience, l’égalité entre citoyens et la neutralité des agents publics (fonctionnaires, école publique).</p>
+        <p><strong>Impacts :</strong> la laïcité vise à protéger la vie en commun et à éviter les discriminations liées à la religion. Ses modalités d’application (signes religieux à l’école, services publics) font l’objet de débats.</p>
+        <p>Lien : <a href="https://www.service-public.fr/particuliers/vosdroits/F2223" target="_blank" rel="noopener">la laïcité sur Service-Public</a>.</p>
+      </div>
+    </div>
+
+    <div class="sujet">
+      <h3>Le Parlement</h3>
+      <p class="sujet-court">Le Parlement vote les lois et contrôle le gouvernement. Il comprend deux chambres : l’Assemblée nationale et le Sénat.</p>
+      <button type="button" class="sujet-bouton" data-cible="long-parlement" aria-expanded="false">En savoir plus</button>
+      <div class="sujet-long" id="long-parlement">
+        <p><strong>Enjeux :</strong> le Parlement discute et vote les lois, contrôle l’action du gouvernement et vote le budget de l’État.</p>
+        <p><strong>Impacts :</strong> un Parlement avec une majorité claire permet de voter les réformes rapidement ; sans majorité, le gouvernement doit négocier texte par texte et recourt parfois à des procédures particulières (comme le 49.3).</p>
+        <p>Lien : <a href="https://www.assemblee-nationale.fr" target="_blank" rel="noopener">site de l’Assemblée nationale</a>.</p>
+      </div>
+    </div>
+
+    <div class="sujet">
+      <h3>La liberté de la presse</h3>
+      <p class="sujet-court">Les journaux peuvent informer librement. Cela permet aux citoyens de poser des questions aux dirigeants.</p>
+      <button type="button" class="sujet-bouton" data-cible="long-presse" aria-expanded="false">En savoir plus</button>
+      <div class="sujet-long" id="long-presse">
+        <p><strong>Enjeux :</strong> le pluralisme (plusieurs voix différentes), la protection des sources des journalistes et l’indépendance vis-à-vis des pouvoirs politiques et économiques.</p>
+        <p><strong>Impacts :</strong> une presse libre peut révéler des affaires et obliger les responsables à rendre des comptes. À l’inverse, la concentration des médias dans peu de mains peut réduire la diversité des points de vue.</p>
+        <p>Lien : <a href="https://rsf.org/fr" target="_blank" rel="noopener">Reporters sans frontières</a>.</p>
+      </div>
+    </div>
+
+    <div class="sujet">
+      <h3>Économie : SMIC, retraite et charges</h3>
+      <p class="sujet-court">Le SMIC est le plus bas salaire légal. L’âge de la retraite est l’âge où l’on décide d’arrêter de travailler. Les charges sont l’argent que les entreprises paient pour la santé, le chômage et les retraites.</p>
+      <button type="button" class="sujet-bouton" data-cible="long-eco" aria-expanded="false">En savoir plus</button>
+      <div class="sujet-long" id="long-eco">
+        <p><strong>Enjeux :</strong> trouver l’équilibre entre le pouvoir d’achat des salariés, la compétitivité des entreprises et la solidité du système de retraites (financé par les actifs qui cotisent pour les retraites).</p>
+        <p><strong>Impacts :</strong> augmenter le SMIC améliore le pouvoir d’achat mais augmente la masse salariale, ce qui peut peser sur les petites entreprises et freiner l’embauche. Reculer l’âge de départ de la retraite réduit le nombre de retraités à financer mais allonge la durée de travail et de cotisation.</p>
+        <p>Lien : <a href="https://www.social-sante.gouv.fr" target="_blank" rel="noopener">textes de la Sécurité sociale</a>.</p>
+      </div>
+    </div>
+
+    <div class="sujet">
+      <h3>La santé</h3>
+      <p class="sujet-court">En France, on peut se soigner même avec peu d’argent. Cela coûte cher : il faut payer les médecins, les hôpitaux et les médicaments.</p>
+      <button type="button" class="sujet-bouton" data-cible="long-sante" aria-expanded="false">En savoir plus</button>
+      <div class="sujet-long" id="long-sante">
+        <p><strong>Enjeux :</strong> financer l’assurance maladie (cotisations, CSG), limiter le reste à charge pour les patients et garantir l’accès aux soins partout sur le territoire.</p>
+        <p><strong>Impacts :</strong> soigner tout le monde représente une dépense publique majeure. Les déficits éventuels creusent la dette, et le manque de médecins dans certains territoires (« déserts médicaux ») complique l’accès aux soins.</p>
+        <p>Lien : <a href="https://www.sante.gouv.fr" target="_blank" rel="noopener">site du ministère de la Santé</a>.</p>
+      </div>
+    </div>
+
+    <div class="sujet">
+      <h3>École et formation</h3>
+      <p class="sujet-court">L’école apprend à lire, écrire et compter. Certains veulent plus de professeurs et moins d’élèves par classe.</p>
+      <button type="button" class="sujet-bouton" data-cible="long-ecole" aria-expanded="false">En savoir plus</button>
+      <div class="sujet-long" id="long-ecole">
+        <p><strong>Enjeux :</strong> donner les mêmes chances à tous, réduire le nombre d’élèves par classe, former et fidéliser les enseignants, et bien orienter les élèves.</p>
+        <p><strong>Impacts :</strong> des classes moins chargées permettent un suivi plus personnalisé, mais exigent de recruter et de payer davantage d’enseignants. L’école joue aussi un rôle important dans la réduction (ou le maintien) des inégalités sociales.</p>
+        <p>Lien : <a href="https://www.education.gouv.fr" target="_blank" rel="noopener">ministère de l’Éducation nationale</a>.</p>
+      </div>
+    </div>
+
+    <div class="sujet">
+      <h3>Le logement</h3>
+      <p class="sujet-court">Trouver un logement est difficile dans les grandes villes, où les loyers sont chers. L’État construit des logements sociaux.</p>
+      <button type="button" class="sujet-bouton" data-cible="long-logement" aria-expanded="false">En savoir plus</button>
+      <div class="sujet-long" id="long-logement">
+        <p><strong>Enjeux :</strong> construire assez de logements, encadrer les loyers, développer le logement social et loger les personnes aux revenus modestes.</p>
+        <p><strong>Impacts :</strong> des loyers trop élevés poussent les travailleurs loin de leur emploi et allongent les trajets. Construire prend du temps et se heurte parfois à l’opposition des habitants déjà installés.</p>
+        <p>Lien : <a href="https://www.logement.gouv.fr" target="_blank" rel="noopener">logement.gouv.fr</a>.</p>
+      </div>
+    </div>
+
+    <div class="sujet">
+      <h3>Climat et énergie</h3>
+      <p class="sujet-court">La Terre se réchauffe à cause des voitures, des usines et du chauffage. Pour aider, on peut utiliser le soleil, le vent et moins de pétrole.</p>
+      <button type="button" class="sujet-bouton" data-cible="long-climat" aria-expanded="false">En savoir plus</button>
+      <div class="sujet-long" id="long-climat">
+        <p><strong>Enjeux :</strong> réduire les émissions de gaz à effet de serre, assurer l’indépendance énergétique et maîtriser le coût de la transition.</p>
+        <p><strong>Impacts :</strong> la transition coûte cher au départ (isolation, réseaux, énergies nouvelles) mais vise des bénéfices à long terme. Les énergies solaire et éolienne produisent de façon variable, et le nucléaire pose la question des déchets et des investissements.</p>
+        <p>Lien : <a href="https://www.ipcc.ch/report/ar6/wg1/" target="_blank" rel="noopener">GIEC – Rapport sur le réchauffement climatique</a>.</p>
+      </div>
+    </div>
+
+    <div class="sujet">
+      <h3>Les migrations</h3>
+      <p class="sujet-court">Certaines personnes quittent leur pays à cause de la guerre ou de la pauvreté. Elles viennent en France pour être en sécurité et l’État doit les accueillir.</p>
+      <button type="button" class="sujet-bouton" data-cible="long-migrations" aria-expanded="false">En savoir plus</button>
+      <div class="sujet-long" id="long-migrations">
+        <p><strong>Enjeux :</strong> concilier le droit d’asile (protéger les personnes menacées), le contrôle des frontières et l’intégration (langue, logement, travail).</p>
+        <p><strong>Impacts :</strong> accueillir et accompagner les personnes demande des moyens (hébergement, services publics), tandis que restreindre les entrées mobilise d’importants moyens de contrôle et doit respecter les traités internationaux.</p>
+        <p>Lien : <a href="https://www.unhcr.org/fr" target="_blank" rel="noopener">Haut-Commissariat des Nations Unies aux Réfugiés</a>.</p>
+      </div>
+    </div>
+
+    <div class="sujet">
+      <h3>L’Union européenne</h3>
+      <p class="sujet-court">L’Union européenne est une alliance de pays qui partagent des lois et travaillent ensemble pour la paix, l’économie, l’environnement et les droits.</p>
+      <button type="button" class="sujet-bouton" data-cible="long-eu" aria-expanded="false">En savoir plus</button>
+      <div class="sujet-long" id="long-eu">
+        <p><strong>Enjeux :</strong> souveraineté nationale, marché unique, politiques sociales et de cohésion, climat, défense.</p>
+        <p><strong>Impacts :</strong> avantages : paix, économie, environnement. Inconvénients : perte de souveraineté, bureaucratie, exigences de conformité.</p>
+        <p>Lien : <a href="https://europa.eu/" target="_blank" rel="noopener">Site officiel de l’Union européenne</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONGLET 2 : LES PARTIS -->
+  <section id="p-partis" class="panneau" role="tabpanel" aria-labelledby="tab-partis">
+    <h2>Les partis : où se situent-ils et que proposent-ils ?</h2>
+    <p>De la gauche à la droite, voici les grandes familles politiques, leurs responsables, leurs origines et leurs idées principales.</p>
+
+    <div class="spectre">
+      <div class="spectre-barre">
+        <div class="spectre-seg pcf" data-cible="parti-pcf" role="button" tabindex="0" title="Voir la fiche du PCF"><span class="logo logo-pcf"></span>PCF</div>
+        <div class="spectre-seg lfi" data-cible="parti-lfi" role="button" tabindex="0" title="Voir la fiche de LFI"><span class="logo logo-lfi"></span>LFI</div>
+        <div class="spectre-seg ecolo" data-cible="parti-ecolo" role="button" tabindex="0" title="Voir la fiche des Écologistes"><span class="logo logo-ecolo"></span>Écolos</div>
+        <div class="spectre-seg ps" data-cible="parti-ps" role="button" tabindex="0" title="Voir la fiche du PS"><span class="logo logo-ps"></span>PS</div>
+        <div class="spectre-seg renaissance" data-cible="parti-renaissance" role="button" tabindex="0" title="Voir la fiche de Renaissance"><span class="logo logo-renaissance"></span>Renaissance</div>
+        <div class="spectre-seg horizons" data-cible="parti-horizons" role="button" tabindex="0" title="Voir la fiche d'Horizons"><span class="logo logo-horizons"></span>Horizons</div>
+        <div class="spectre-seg lr" data-cible="parti-lr" role="button" tabindex="0" title="Voir la fiche des Républicains"><span class="logo logo-lr"></span>LR</div>
+        <div class="spectre-seg rn" data-cible="parti-rn" role="button" tabindex="0" title="Voir la fiche du Rassemblement National"><span class="logo logo-rn"></span>RN</div>
+        <div class="spectre-seg reconquete" data-cible="parti-reconquete" role="button" tabindex="0" title="Voir la fiche de Reconquête"><span class="logo logo-reconquete"></span>Reconquête</div>
+      </div>
+      <div class="spectre-axes">
+        <span>Extrême Gauche / Gauche </span>
+        <span>Centre</span>
+        <span>Droite                     /                       Extrême droite</span>
+      </div>
+      <div class="spectre-indice">Clique sur un parti de la frise pour ouvrir sa fiche ci-dessous.</div>
+    </div>
+
+    <div class="grille">
+      <div class="carte" id="parti-pcf" style="--couleur:#c0392b">
+        <span class="badge">Gauche</span>
+        <h3><span class="logo logo-pcf"></span>PCF</h3>
+        <p class="responsable"><strong>Responsable :</strong> Fabien Roussel (secrétaire national)</p>
+        <h4>Idées principales</h4>
+        <ul><li>Augmenter le SMIC et les salaires.</li><li>Protéger les services publics (école, hôpital, poste).</li><li>Taxer les grandes fortunes et les multinationales.</li></ul>
+        <button type="button" class="detail-bouton" data-cible="detail-pcf" aria-expanded="false">En savoir +</button>
+        <div class="detail-idees" id="detail-pcf">
+          <ul>
+            <li>SMIC porté à 1600 € net et revalorisation des bas salaires et des petites pensions.</li>
+            <li>Remboursement à 100 % des soins par la Sécurité sociale.</li>
+            <li>Gratuité des biens essentiels : eau, énergie de base, premiers kWh, transports du quotidien.</li>
+            <li>Taxation des superprofits et rétablissement d’un impôt sur les grandes fortunes.</li>
+            <li>Retraite à 60 ans et abrogation de la réforme des retraites.</li>
+            <li>Planification écologique et réindustrialisation « verte » avec intervention publique.</li>
+          </ul>
+        </div>
+        <h4>Origine du parti</h4>
+        <p>Fondé en 1920 après le Congrès de Tours. Il appartient à la tradition communiste française.</p>
+        <p><a href="https://www.pcf.fr/" target="_blank" rel="noopener">Site officiel du PCF</a></p>
+      </div>
+
+      <div class="carte" id="parti-lfi" style="--couleur:#e74c3c">
+        <span class="badge">Gauche</span>
+        <h3><span class="logo logo-lfi"></span>La France Insoumise</h3>
+        <p class="responsable"><strong>Responsable :</strong> Jean‑Luc Mélenchon (figure principale du mouvement)</p>
+        <h4>Idées principales</h4>
+        <ul><li>Baisse de la TVA sur les produits de première nécessité.</li><li>Plan écologique et hausse du SMIC.</li><li>Sixième République (nouvelle Constitution).</li></ul>
+        <button type="button" class="detail-bouton" data-cible="detail-lfi" aria-expanded="false">En savoir +</button>
+        <div class="detail-idees" id="detail-lfi">
+          <ul>
+            <li>BLOCAGE des prix des produits de première nécessité et baisse de la TVA sur l’alimentation et l’énergie.</li>
+            <li>SMIC à 1600 € net, retraite à 60 ans.</li>
+            <li>Assemblée constituante pour une Sixième République (proportionnelle, mandat impératif, révocation des élus).</li>
+            <li>Planification écologique de l’économie et interdiction des licenciements sans condition de réembauche.</li>
+            <li>ISF climatique et taxation des « superprofits ».</li>
+            <li>Remboursement à 100 % des soins et fin de la sélection à l’université.</li>
+          </ul>
+        </div>
+        <h4>Origine du parti</h4>
+        <p>Créé en 2016 par Jean‑Luc Mélenchon, axé sur la justice sociale et l’écologie.</p>
+        <p><a href="https://lafranceinsoumise.fr/" target="_blank" rel="noopener">Site officiel de LFI</a></p>
+      </div>
+
+      <div class="carte" id="parti-ecolo" style="--couleur:#27ae60">
+        <span class="badge">Écologie</span>
+        <h3><span class="logo logo-ecolo"></span>Les Écologistes</h3>
+        <p class="responsable"><strong>Responsable :</strong> Marine Tondelier (secrétaire nationale)</p>
+        <h4>Idées principales</h4>
+        <ul><li>Sortie des énergies fossiles (pétrole, gaz, charbon).</li><li>Transports en commun gratuits et développement du vélo.</li><li>Protection de la biodiversité et de l’eau.</li></ul>
+        <button type="button" class="detail-bouton" data-cible="detail-ecolo" aria-expanded="false">En savoir +</button>
+        <div class="detail-idees" id="detail-ecolo">
+          <ul>
+            <li>Sortie des énergies fossiles et investissement massif dans les renouvelables.</li>
+            <li>Rénovation thermique de millions de logements (isolation, chauffage).</li>
+            <li>Transports en commun gratuits, développement du rail de nuit et du vélo.</li>
+            <li>Sanctuarisation de zones pour la biodiversité et protection de l’eau.</li>
+            <li>Agriculture écologique et sortie progressive des pesticides.</li>
+            <li>Taxation des industries les plus polluantes (« pollueur‑payeur »).</li>
+          </ul>
+        </div>
+        <h4>Origine du parti</h4>
+        <p>Issu du mouvement écologiste structuré dès les années 1970.</p>
+        <p><a href="https://les-ecologistes.fr/" target="_blank" rel="noopener">Site officiel des Écologistes</a></p>
+      </div>
+
+      <div class="carte" id="parti-ps" style="--couleur:#e67e22">
+        <span class="badge">Gauche</span>
+        <h3><span class="logo logo-ps"></span>Parti Socialiste</h3>
+        <p class="responsable"><strong>Responsable :</strong> Olivier Faure (premier secrétaire)</p>
+        <h4>Idées principales</h4>
+        <ul><li>Justice sociale et réduction des inégalités.</li><li>Europe sociale et protection des travailleurs.</li><li>Logement pour tous et accès aux soins.</li></ul>
+        <button type="button" class="detail-bouton" data-cible="detail-ps" aria-expanded="false">En savoir +</button>
+        <div class="detail-idees" id="detail-ps">
+          <ul>
+            <li>Revalorisation du travail (salaire, « salaire continu » en cas de maladie).</li>
+            <li>Directive européenne sur les salaires minimaux et règle « climat » dans les traités.</li>
+            <li>Rénovation énergétique des logements et transition « juste ».</li>
+            <li>Rigueur budgétaire assumée pour ne pas peser sur l’activité.</li>
+            <li>Construction de logements sociaux et encadrement des loyers.</li>
+            <li>Lutte contre les déserts médicaux et accès aux soins.</li>
+          </ul>
+        </div>
+        <h4>Origine du parti</h4>
+        <p>Fondé en 1969 lors du Congrès d’Épinay.</p>
+        <p><a href="https://www.parti-socialiste.fr/" target="_blank" rel="noopener">Site officiel du PS</a></p>
+      </div>
+
+      <div class="carte" id="parti-renaissance" style="--couleur:#2980b9">
+        <span class="badge">Centre</span>
+        <h3><span class="logo logo-renaissance"></span>Renaissance</h3>
+        <p class="responsable"><strong>Responsable :</strong> Gabriel Attal (secrétaire général)</p>
+        <h4>Idées principales</h4>
+        <ul><li>Soutien à l’innovation et aux entreprises.</li><li>Réformes du marché du travail et des retraites.</li><li>Renforcement de l’Union européenne.</li></ul>
+        <button type="button" class="detail-bouton" data-cible="detail-renaissance" aria-expanded="false">En savoir +</button>
+        <div class="detail-idees" id="detail-renaissance">
+          <ul>
+            <li>Plein‑emploi via réformes du marché du travail et de la formation.</li>
+            <li>Soutien à l’industrie décarbonée et à l’innovation (« réindustrialisation »).</li>
+            <li>Maîtrise de la dépense publique et de la dette.</li>
+            <li>Renforcement de l’UE et d’une défense européenne commune.</li>
+            <li>École recentrée sur les savoirs fondamentaux (lire, écrire, compter) et l’autorité.</li>
+            <li>Décarbonation par le nucléaire et les renouvelables.</li>
+          </ul>
+        </div>
+        <h4>Origine du parti</h4>
+        <p>Lancé en 2016 sous le nom « En Marche ! » par Emmanuel Macron.</p>
+        <p><a href="https://www.renaissance.fr/" target="_blank" rel="noopener">Site officiel de Renaissance</a></p>
+      </div>
+
+      <div class="carte" id="parti-horizons" style="--couleur:#16a085">
+        <span class="badge">Centre droit</span>
+        <h3><span class="logo logo-horizons"></span>Horizons</h3>
+        <p class="responsable"><strong>Responsable :</strong> Édouard Philippe (président)</p>
+        <h4>Idées principales</h4>
+        <ul><li>Maîtrise des finances publiques.</li><li>Décentralisation et action locale.</li><li>Soutien à la sécurité et vision à long terme.</li></ul>
+        <button type="button" class="detail-bouton" data-cible="detail-horizons" aria-expanded="false">En savoir +</button>
+        <div class="detail-idees" id="detail-horizons">
+          <ul>
+            <li>Rétablissement des comptes publics et réduction de la dette.</li>
+            <li>Décentralisation : plus de pouvoir aux régions et collectivités.</li>
+            <li>Politique de sécurité et d’ordre public ferme.</li>
+            <li>Planification écologique « pragmatique » (nucléaire + renouvelables).</li>
+            <li>Réforme et simplification de l’État.</li>
+            <li>Visée de long terme (« horizon 2030 / 2050 ») plutôt que réponses court‑termistes.</li>
+          </ul>
+        </div>
+        <h4>Origine du parti</h4>
+        <p>Fondé en 2021 par Édouard Philippe.</p>
+        <p><a href="https://horizonsleparti.fr/" target="_blank" rel="noopener">Site officiel d'Horizons</a></p>
+      </div>
+
+      <div class="carte" id="parti-lr" style="--couleur:#8e44ad">
+        <span class="badge">Droite</span>
+        <h3><span class="logo logo-lr"></span>Les Républicains</h3>
+        <p class="responsable"><strong>Responsable :</strong> Bruno Retailleau (président)</p>
+        <h4>Idées principales</h4>
+        <ul><li>Baisse des dépenses publiques et des impôts.</li><li>Renforcement de la police et de la justice.</li><li>Valorisation du travail et de l’entreprise.</li></ul>
+        <button type="button" class="detail-bouton" data-cible="detail-lr" aria-expanded="false">En savoir +</button>
+        <div class="detail-idees" id="detail-lr">
+          <ul>
+            <li>Réduction des dépenses publiques et allègements d’impôts (production, successions).</li>
+            <li>Réformes structurelles (travail, retraites, simplification).</li>
+            <li>Renforcement des effectifs de police et justice plus répressive.</li>
+            <li>« Valeur travail » : incitations à l’emploi et à l’entreprise.</li>
+            <li>Contrôle de l’immigration et fermeté sur l’ordre public.</li>
+            <li>Défense de l’identité et de la cohésion nationale.</li>
+          </ul>
+        </div>
+        <h4>Origine du parti</h4>
+        <p>Fondé en 2015, héritier de l’UMP et du RPR.</p>
+        <p><a href="https://www.lesrepublicains.fr/" target="_blank" rel="noopener">Site officiel des Républicains</a></p>
+      </div>
+
+      <div class="carte" id="parti-rn" style="--couleur:#2c3e50">
+        <span class="badge">Droite nationale</span>
+        <h3><span class="logo logo-rn"></span>Rassemblement National</h3>
+        <p class="responsable"><strong>Responsable :</strong> Jordan Bardella (président)</p>
+        <h4>Idées principales</h4>
+        <ul><li>Réduire l’immigration et contrôler les frontières.</li><li>Priorité nationale pour l’emploi et le logement social.</li><li>Sécurité et ordre public.</li></ul>
+        <button type="button" class="detail-bouton" data-cible="detail-rn" aria-expanded="false">En savoir +</button>
+        <div class="detail-idees" id="detail-rn">
+          <ul>
+            <li>Réduction de l’immigration légale et illégale, contrôle renforcé des frontières.</li>
+            <li>Fin de l’automaticité du regroupement familial.</li>
+            <li>« Priorité nationale » à l’emploi et au logement social.</li>
+            <li>Justice plus répressive et moyens accrus pour la sécurité.</li>
+            <li>Protectionnisme économique et soutien à l’industrie locale.</li>
+            <li>Recours aux référendums sur les grands sujets.</li>
+          </ul>
+        </div>
+        <h4>Origine du parti</h4>
+        <p>Fondé en 1972 (anciennement Front National).</p>
+        <p><a href="https://www.rassemblementnational.fr/" target="_blank" rel="noopener">Site officiel du Rassemblement National</a></p>
+      </div>
+
+      <div class="carte" id="parti-reconquete" style="--couleur:#34495e">
+        <span class="badge">Extrême droite</span>
+        <h3><span class="logo logo-reconquete"></span>Reconquête</h3>
+        <p class="responsable"><strong>Responsable :</strong> Éric Zemmour (président)</p>
+        <h4>Idées principales</h4>
+        <ul><li>Lutte contre l’immigration de masse.</li><li>Baisse drastique des impôts de production et de succession.</li><li>Restauration de l'autorité de l’école et de la justice.</li></ul>
+        <button type="button" class="detail-bouton" data-cible="detail-reconquete" aria-expanded="false">En savoir +</button>
+        <div class="detail-idees" id="detail-reconquete">
+          <ul>
+            <li>Arrêt de l’immigration et objectif de « remigration ».</li>
+            <li>Suppression du regroupement familial.</li>
+            <li>Baisse drastique des impôts de production et de succession.</li>
+            <li>Restauration de l’autorité à l’école et dans la justice.</li>
+            <li>Défense de l’identité et des traditions.</li>
+            <li>Frein aux normes et directives européennes.</li>
+          </ul>
+        </div>
+        <h4>Origine du parti</h4>
+        <p>Fondé en 2021 par Éric Zemmour.</p>
+        <p><a href="https://www.parti-reconquete.fr/" target="_blank" rel="noopener">Site officiel de Reconquête</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONGLET 3 : LES CANDIDATS -->
+  <section id="p-candidats" class="panneau" role="tabpanel" aria-labelledby="tab-candidats">
+    <h2>Personnalités et candidatures</h2>
+    <div class="note">
+      <strong>Attention :</strong> une personne qui souhaite se présenter doit obtenir 500 parrainages d’élus. La liste officielle est validée par le Conseil constitutionnel.
+    </div>
+    <div class="grille">
+      <div class="carte" style="--couleur:#e74c3c"><h3>Jean‑Luc Mélenchon</h3><span class="badge">La France Insoumise</span><p><strong>Grandes idées :</strong> Hausse du SMIC, blocage des prix, planification écologique, Sixième République.</p><p><a href="https://lafranceinsoumise.fr/" target="_blank" rel="noopener">Programme et site du parti</a></p><p><strong>Âge :</strong> 75 ans (né en 1951). <strong>Parcours :</strong> ancien sénateur, député européen et ministre délégué.</p><details><summary>Affaires / Justice</summary><p>En 2018, perquisitions pour emplois présumés fictifs d’assistants parlementaires européens. <a href="https://www.legifrance.gouv.fr/" target="_blank" rel="noopener">Voir les textes sur Légifrance</a>.</p><p><strong>Présomption d’innocence :</strong> chaque personne est présumée innocente tant que sa culpabilité n’est pas établie par une décision de justice définitive.</p></details></div>
+      <div class="carte" style="--couleur:#e67e22"><h3>Raphaël Glucksmann</h3><span class="badge">Place publique / PS</span><p><strong>Grandes idées :</strong> Justice sociale, renforcement de l’Europe sociale, transition écologique juste, régulation de la finance.</p><p><a href="https://www.parti-socialiste.fr/" target="_blank" rel="noopener">Programme et site du parti</a></p><p><strong>Âge :</strong> 47 ans (né en 1979). <strong>Parcours :</strong> essayiste, député européen réélu en 2024, président de Place publique.</p><p><em>Aucune affaire judiciaire connue à ce jour.</em></p></div>
+      <div class="carte" style="--couleur:#2980b9"><h3>Gabriel Attal</h3><span class="badge">Renaissance</span><p><strong>Grandes idées :</strong> Réforme du marché du travail, soutien à l’innovation, relance économique par l’offre, intégration européenne.</p><p><a href="https://www.renaissance.fr/" target="_blank" rel="noopener">Programme et site du parti</a></p><p><strong>Âge :</strong> 37 ans (né en 1989). <strong>Parcours :</strong> député des Hauts‑de‑Seine, ancien ministre de l’Éducation nationale, Premier ministre jan‑sep 2024.</p><p><em>Aucune affaire judiciaire connue à ce jour.</em></p></div>
+      <div class="carte" style="--couleur:#16a085"><h3>Édouard Philippe</h3><span class="badge">Horizons</span><p><strong>Grandes idées :</strong> Rétablissement des comptes publics, décentralisation accrue, politique de sécurité ferme, vision à long terme.</p><p><a href="https://horizonsleparti.fr/" target="_blank" rel="noopener">Programme et site du parti</a></p><p><strong>Âge :</strong> 55 ans (né en 1970). <strong>Parcours :</strong> maire du Havre, Premier ministre 2017‑2020, président d'Horizons.</p><p><em>Aucune affaire judiciaire connue à ce jour.</em></p></div>
+      <div class="carte" style="--couleur:#8e44ad"><h3>Bruno Retailleau</h3><span class="badge">Les Républicains</span><p><strong>Grandes idées :</strong> Baisse des dépenses publiques, restauration de l’autorité de l’État, fermeté régalienne, valorisation du travail.</p><p><a href="https://www.lesrepublicains.fr/" target="_blank" rel="noopener">Programme et site du parti</a></p><p><strong>Âge :</strong> 65 ans (né en 1960). <strong>Parcours :</strong> sénateur de la Vendée, ancien président de région, ministre de l’Intérieur depuis 2024.</p><p><em>Aucune affaire judiciaire connue à ce jour.</em></p></div>
+      <div class="carte" style="--couleur:#7f8c8d"><h3>David Lisnard</h3><span class="badge">Nouvelle Énergie</span><p><strong>Grandes idées :</strong> Libération de l’initiative locale, diminution drastique de la dépense publique, rationalisation de la sphère étatique.</p><p><a href="https://www.nouvelle-energie.org/" target="_blank" rel="noopener">Site du mouvement</a></p><p><strong>Âge :</strong> 57 ans (né en 1969). <strong>Parcours :</strong> maire de Cannes, président de l’AMF, fondateur de Nouvelle Énergie.</p><p><em>Aucune affaire judiciaire connue à ce jour.</em></p></div>
+      <div class="carte" style="--couleur:#2c3e50"><h3>Marine Le Pen</h3><span class="badge">Rassemblement National</span><p><strong>Grandes idées :</strong> Maîtrise des frontières, priorité nationale pour l’emploi et le logement, ordre public.</p><p><a href="https://www.rassemblementnational.fr/" target="_blank" rel="noopener">Programme et site du parti</a></p><p><strong>Âge :</strong> 58 ans (née en 1968). <strong>Parcours :</strong> députée et présidente du groupe RN.</p><details><summary>Affaires / Justice</summary><p>Affaire des assistants parlementaires européens : utilisation présumée de fonds européens. <a href="https://www.courdecassation.fr/" target="_blank" rel="noopener">Cour de cassation</a>.</p><p><strong>Présomption d’innocence :</strong> chaque personne est présumée innocente tant que sa culpabilité n’est pas établie par une décision de justice définitive.</p></details></div>
+      <div class="carte" style="--couleur:#34495e"><h3>Éric Zemmour</h3><span class="badge">Reconquête</span><p><strong>Grandes idées :</strong> Lutte frontale contre l’immigration, arrêt du regroupement familial, baisse des charges fiscales, restauration des traditions.</p><p><a href="https://www.parti-reconquete.fr/" target="_blank" rel="noopener">Programme et site du parti</a></p><p><strong>Âge :</strong> 68 ans (né en 1958). <strong>Parcours :</strong> journaliste et essayiste, président de Reconquête.</p><details><summary>Affaires / Justice</summary><p>Condamnations pour provocation à la haine raciale, injures publiques et discriminations. <a href="https://www.legifrance.gouv.fr/" target="_blank" rel="noopener">Légifrance</a>.</p><p><strong>Présomption d’innocence :</strong> chaque personne est présumée innocente tant que sa culpabilité n’est pas établie par une décision de justice définitive.</p></details></div>
+      <div class="carte" style="--couleur:#7f8c8d"><h3>Teddy Riner</h3><span class="badge">Personnalité indépendante</span><p><strong>Grandes idées :</strong> Sport pour tous, éducation par l’effort, inclusion, cohésion sociale.</p><p><em>Aucun programme politique officiel publié à ce jour.</em></p><p><strong>Âge :</strong> 37 ans (né en 1989). <strong>Parcours :</strong> judoka français multi‑médaillé olympique et mondial.</p><p><em>Aucune affaire judiciaire connue à ce jour.</em></p></div>
+    </div>
+    </section>
+
+
+
+  <!-- ONGLET 4 : QUIZ -->
+  <section id="p-quiz" class="panneau" role="tabpanel" aria-labelledby="tab-quiz">
+    <h2>Quiz : as-tu bien compris les programmes ?</h2>
+    <p class="intro">Choisis une réponse par question. À la fin, tu verras ce que chaque mesure signifierait concrètement, incluant les contraintes budgétaires ou économiques.</p>
+
+    <form id="quiz-form">
+      <fieldset>
+        <legend>1. Pour améliorer le pouvoir d'achat des travailleurs, certains proposent :</legend>
+        <label><input type="radio" name="q1" value="q1a"> Augmenter le SMIC et les salaires.</label>
+        <label><input type="radio" name="q1" value="q1b"> Baisser les impôts des entreprises pour qu'elles embauchent.</label>
+        <label><input type="radio" name="q1" value="q1c"> Créer des emplois dans les services publics (école, hôpital, police).</label>
+        <label><input type="radio" name="q1" value="q1d"> Donner la priorité aux Français pour les emplois.</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Pour protéger la planète, certains proposent :</legend>
+        <label><input type="radio" name="q2" value="q2a"> Arrêter le pétrole et le gaz, utiliser le solaire, l'éolien et le nucléaire.</label>
+        <label><input type="radio" name="q2" value="q2b"> Aider les familles à isoler leur maison pour moins chauffer.</label>
+        <label><input type="radio" name="q2" value="q2c"> Développer les bus, les trains et les pistes cyclables pour moins utiliser la voiture.</label>
+        <label><input type="radio" name="q2" value="q2d"> Laisser les entreprises choisir comment polluer moins, sans règles strictes.</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. Pour l'école, certains proposent :</legend>
+        <label><input type="radio" name="q3" value="q3a"> Plus de professeurs et moins d'élèves par classe.</label>
+        <label><input type="radio" name="q3" value="q3b"> Apprendre l'écologie et le réchauffement climatique dès le plus jeune âge.</label>
+        <label><input type="radio" name="q3" value="q3c"> Laisser chaque école choisir ses méthodes et ses horaires.</label>
+        <label><input type="radio" name="q3" value="q3d"> Plus de discipline, de règles et d'apprentissage des symboles de la France.</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>4. L'Union européenne, c'est :</legend>
+        <label><input type="radio" name="q4" value="q4a"> Des règles communes pour protéger l'environnement dans tous les pays membres.</label>
+        <label><input type="radio" name="q4" value="q4b"> Des règles pour protéger les travailleurs (congés payés, temps de travail, salaire minimum).</label>
+        <label><input type="radio" name="q4" value="q4c"> Un groupe de pays qui s'entendent pour maintenir la paix en Europe.</label>
+        <label><input type="radio" name="q4" value="q4d"> Trop de règles décidées à Bruxelles ; la France doit décider seule.</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>5. Pour l'immigration, certains proposent :</legend>
+        <label><input type="radio" name="q5" value="q5a"> Contrôler les frontières et réduire l'arrivée de personnes en France.</label>
+        <label><input type="radio" name="q5" value="q5b"> Accueillir et aider les personnes qui fuient la guerre ou la misère.</label>
+        <label><input type="radio" name="q5" value="q5c"> Donner la priorité aux Français pour les logements sociaux.</label>
+      </fieldset>
+
+
+      <button type="button" class="btn-quiz" id="btn-voir-resultat">Voir ce que signifient mes réponses</button>
+    </form>
+
+    <div id="quiz-resultat" class="resultat">
+      <h2>Tes réponses expliquées simplement</h2>
+      <p id="quiz-intro-text">Voici ce que chaque mesure choisie signifierait concrètement.</p>
+      <div id="quiz-liste"></div>
+      <a href="#" class="btn-vers-fiche" id="btn-vers-fiche">Voir les partis et programmes</a>
+    </div>
+  </section>
+
+
+  <!-- ONGLET 5 : MON AVIS PERSONNEL -->
+  <section id="p-avis" class="panneau pavé" role="tabpanel" aria-labelledby="tab-avis">
+    <h2>Mon avis personnel (à titre indicatif)</h2>
+    <p>Cette section présente un point de vue subjectif. Elle n'engage que son auteur et ne remplace pas ta propre analyse.</p>
+
+    <div class="avis opposition">
+      <h3>Anti extrême droite (Rassemblement National et Reconquête)</h3>
+      <p>Je m'oppose totalement à l’extrême droite, car ses valeurs sont exclusivement nationalistes donc contraires à l’humanisme et parfois haineuses. Ce courant stigmatise certains groupes. Il se dit anti-sioniste et anti-islamiste. Il remet aussi en cause les contre-pouvoirs. Cette attitude rappelle certaines dérives du parti nazi, responsable de l’extermination de millions de personnes. Par ailleurs, ce mouvement est éclaboussé par des affaires judiciaires visant Marine Le Pen, et dans lesquelles Jordan Bardella pourrait également être mis en cause prochainement.</p>
+    </div>
+
+    <div class="avis opposition">
+      <h3>Anti extrême gauche (PCF)</h3>
+      <p>Je suis également opposé à l’extrême gauche, car elle tend à uniformiser la société de manière purement idéologique. Ce courant suscite de vives inquiétudes quant au respect des libertés et propose des mesures économiques et sociales vouées à l’effondrement, comme l’a démontré l’histoire des anciens régimes communistes.</p>
+    </div>
+
+    <div class="avis ouverture">
+      <h3>Je suis ouvert aux partis modérés</h3>
+      <ul>
+        <li><b>Gauche :</b> je suis ouvert aux idées de la gauche traditionnelle, même si je reconnais que ses politiques sociales peuvent s’avérer coûteuses et que la hausse des dépenses publiques risque de peser sur l’activité économique.</li>
+        <li><b>Droite :</b> je suis ouvert à la droite traditionnelle, même si la réduction des inégalités y est moins marquée et que ses positions sécuritaires peuvent susciter des inquiétudes quant aux libertés publiques, avec le risque de favoriser avant tout les entreprises et les catégories les plus aisées.</li>
+        <li><b>Centre :</b> je suis ouvert aux idées du centre, même si cette position modérée comporte à mes yeux un risque d’opportunisme politique et d’immobilisme face aux réformes nécessaires.</li>
+        <li><b>Écologie :</b> je suis ouvert aux idées de l'écologie politique, tout en étant conscient de la difficulté à concilier les objectifs environnementaux avec les autres priorités économiques et sociales.</li>
+      </ul>
+    </div>
+
+    <div class="avis preference">
+      <h3>Ma tendance personnelle</h3>
+      <p>En définitive, j’accorde une grande importance à l’égalité et, en tant que scientifique, je suis particulièrement sensible à l’urgence du réchauffement climatique par souci pour les générations futures. Je me situe donc plutôt à gauche, avec une forte sensibilité écologiste.</p>
+      <p><strong>1er choix :</strong> Raphaël Glucksmann<br><br><strong>2ème choix :</strong> Jean-Luc Mélenchon.</p>
+    </div>
+
+    <details>
+      <summary>Pourquoi cet avis ?</summary>
+      <p>Cet avis reflète mes attentes envers un candidat et son parti politique afin qu’ils incarnent ma vision pour le futur de notre pays. Il constitue ainsi un conseil de vote pour toutes celles et ceux qui prônent l’égalité, souhaitent agir concrètement contre le problème du réchauffement climatique et refusent la haine ainsi que le rejet de l’autre.</p>
+    </details>
+  </section>
+
+</main>
+
+<footer>
+  <p>Site réalisé à titre pédagogique. Les programmes peuvent évoluer ; consulte toujours les sites officiels des partis.</p>
+</footer>
+<script>
+(function () {
+  "use strict";
+
+  var onglets = Array.prototype.slice.call(document.querySelectorAll('.onglets [role="tab"]'));
+  var panneaux = Array.prototype.slice.call(document.querySelectorAll('.panneau'));
+
+  function activerOnglet(tab) {
+    onglets.forEach(function (t) {
+      var actif = (t === tab);
+      t.setAttribute('aria-selected', actif ? 'true' : 'false');
+      t.tabIndex = actif ? 0 : -1;
+    });
+    panneaux.forEach(function (p) {
+      p.classList.toggle('actif', p.id === tab.getAttribute('aria-controls'));
+    });
+  }
+
+  onglets.forEach(function (tab, i) {
+    tab.tabIndex = (i === 0) ? 0 : -1;
+    tab.addEventListener('click', function () { activerOnglet(tab); });
+    tab.addEventListener('keydown', function (e) {
+      var n = onglets.length;
+      var cible = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { cible = onglets[(i + 1) % n]; }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { cible = onglets[(i - 1 + n) % n]; }
+      else if (e.key === 'Home') { cible = onglets[0]; }
+      else if (e.key === 'End') { cible = onglets[n - 1]; }
+      if (cible) { e.preventDefault(); cible.focus(); activerOnglet(cible); }
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.sujet-bouton, .detail-bouton'), function (btn) {
+    var texteOrigine = btn.textContent;
+    btn.addEventListener('click', function () {
+      var cible = document.getElementById(btn.getAttribute('data-cible'));
+      if (!cible) { return; }
+      var ouvert = cible.classList.toggle('ouvert');
+      btn.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+      btn.textContent = ouvert ? 'Réduire' : texteOrigine;
+    });
+  });
+
+  function voirFiche(id) {
+    var cible = document.getElementById(id);
+    if (!cible) { return; }
+    cible.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    cible.classList.remove('flash');
+    void cible.offsetWidth;
+    cible.classList.add('flash');
+    window.setTimeout(function () { cible.classList.remove('flash'); }, 1700);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.spectre-seg'), function (seg) {
+    seg.addEventListener('click', function () { voirFiche(seg.getAttribute('data-cible')); });
+    seg.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        voirFiche(seg.getAttribute('data-cible'));
+      }
+    });
+  });
+
+  var nomsPartis = {
+    pcf: 'le PCF',
+    lfi: 'La France Insoumise',
+    ecolo: 'Les Écologistes',
+    ps: 'le Parti Socialiste',
+    renaissance: 'Renaissance',
+    horizons: 'Horizons',
+    lr: 'Les Républicains',
+    rn: 'le Rassemblement National',
+    reconquete: 'Reconquête'
+  };
+
+  window.afficherResultatQuiz = function () {
+    var form = document.getElementById('form-quiz');
+    var bloc = document.getElementById('resultat-quiz');
+    var texte = document.getElementById('texte-resultat');
+    var scores = {};
+    var repondu = 0;
+    var i;
+
+    for (i = 1; i <= 5; i++) {
+      var choix = form.querySelector('input[name="q' + i + '"]:checked');
+      if (choix) {
+        scores[choix.value] = (scores[choix.value] || 0) + 1;
+        repondu++;
+      }
+    }
+
+    if (repondu === 0) {
+      texte.textContent = 'Réponds au moins à une question pour découvrir ton résultat.';
+      bloc.style.display = 'block';
+      bloc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    var meilleur = null;
+    var max = -1;
+    Object.keys(scores).forEach(function (k) {
+      if (scores[k] > max) { max = scores[k]; meilleur = k; }
+    });
+
+    var message = 'D’après tes réponses, le parti le plus proche de tes idées est ' +
+      nomsPartis[meilleur] + ' (' + max + ' réponse' + (max > 1 ? 's' : '') + ' sur ' + repondu + ').';
+
+    if (repondu < 5) {
+      message += ' Tu n’as répondu qu’à ' + repondu + ' question' + (repondu > 1 ? 's' : '') + ' sur 5 : le résultat est donc partiel.';
+    }
+
+    texte.textContent = message;
+    bloc.style.display = 'block';
+    bloc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+})();
+</script>
+</body>
+</html>
